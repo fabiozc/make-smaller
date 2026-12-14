@@ -13,6 +13,8 @@ NAME="Make smaller"
 REPO="https://github.com/fabiozc/make-smaller"
 DEST="$HOME/Library/Services/$NAME.workflow"
 KEY="(null) - $NAME - runWorkflowAsService"   # how macOS names it in its services settings
+HELPER="$HOME/Library/Application Support/$NAME/$NAME.app"
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 # Finder shows a hand-made Quick Action in the right-click menu only when the services settings
 # say so. Automator writes this when you save a workflow; we write the same record ourselves.
@@ -36,6 +38,25 @@ refresh() {
   /System/Library/CoreServices/pbs -update
 }
 
+# A small app that shows the notifications under the name "Make smaller", with its icon.
+# Built here from helper/notify.swift (about 50 lines), so there is no ready-made program to trust.
+# If it can't be built, notifications still come, shown as Script Editor.
+build_helper() {
+  xcode-select -p >/dev/null 2>&1 || return 1   # Apple's command line tools; Homebrew installs them
+  rm -rf "$HELPER"
+  mkdir -p "$HELPER/Contents/MacOS" "$HELPER/Contents/Resources"
+  cp "$HERE/helper/Info.plist" "$HELPER/Contents/"
+  cp "$HERE/icon/AppIcon.icns" "$HELPER/Contents/Resources/"
+  xcrun swiftc -O "$HERE/helper/notify.swift" -o "$HELPER/Contents/MacOS/notify" 2>/dev/null || return 1
+  codesign -f -s - "$HELPER" >/dev/null 2>&1
+  "$LSREGISTER" -f "$HELPER"
+}
+
+remove_helper() {
+  [[ -d $HELPER ]] && "$LSREGISTER" -u "$HELPER" 2>/dev/null
+  rm -rf "${HELPER:h}"
+}
+
 main() {
   set -e
   export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -44,6 +65,7 @@ main() {
 
   if [[ $1 == --remove ]]; then
     rm -rf "$DEST"
+    remove_helper
     set_menu_record off
     refresh
     echo "Removed $NAME. The tools Homebrew added stay; 'brew uninstall <name>' takes one out."
@@ -87,6 +109,14 @@ main() {
   refresh
   echo "Installed. Right-click a PDF, PNG, JPG or video in Finder → Quick Actions → $NAME."
   echo "Not there yet? Relaunch Finder: hold Option, right-click Finder in the Dock, Relaunch."
+
+  if build_helper; then
+    # The first note also asks macOS whether Make smaller may show notifications.
+    open -g -n "$HELPER" --args "$NAME is ready" "Right-click a file, then Quick Actions → $NAME."
+    echo "If macOS asks whether $NAME may send notifications, click Allow."
+  else
+    remove_helper
+  fi
 }
 
 SELF=$0   # inside a function zsh's $0 is the function's name, so keep the script's own here

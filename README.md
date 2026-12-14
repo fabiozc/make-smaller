@@ -1,3 +1,5 @@
+<img src="icon/icon.png" width="128" alt="">
+
 # Make smaller
 
 Right-click a file on your Mac, choose **Quick Actions → Make smaller**, and get a much smaller copy that looks the same.
@@ -27,8 +29,9 @@ You need [Homebrew](https://brew.sh). Then paste this in Terminal:
 zsh -c "$(curl -fsSL https://raw.githubusercontent.com/fabiozc/make-smaller/main/install.sh)"
 ```
 
-That's it. Right-click a file and look under **Quick Actions**. The first time you use it on your Desktop or in
-Documents, macOS may ask for permission. Click Allow.
+That's it. Right-click a file and look under **Quick Actions**. macOS asks two things once, and both times you click
+**Allow**: whether Make smaller may send notifications (right after installing), and whether it may use your Desktop
+or Documents folder (the first time you use it there).
 
 **Not in the menu?** Relaunch Finder: hold Option, right-click Finder in the Dock, choose Relaunch.
 
@@ -45,10 +48,13 @@ What the installer changes on your Mac:
 - It puts the Quick Action in `~/Library/Services`.
 - It turns the Quick Action on in macOS's list of services, so Finder shows it in the right-click menu. It changes
   nothing else in that list.
+- It builds a tiny app from [`helper/notify.swift`](helper/notify.swift), in `~/Library/Application Support/Make smaller`.
+  Its only job is to show the notifications under the name Make smaller, with the icon above. Without it, macOS shows
+  them as coming from Script Editor, and that's what happens if it can't be built.
 
-Removing takes out the last two. The Homebrew tools stay, since other apps may use them.
+Removing takes out the last three. The Homebrew tools stay, since other apps may use them.
 
-Like to read it first? [`install.sh`](install.sh) is about 90 lines. Or clone the repo and run `./install.sh` from it.
+Like to read it first? [`install.sh`](install.sh) is about 120 lines. Or clone the repo and run `./install.sh` from it.
 
 ## How it works
 

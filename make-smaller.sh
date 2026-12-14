@@ -24,7 +24,11 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 LOG="$HOME/Library/Logs/make-smaller.log"
 TITLE="Make smaller"
 
-notify() {  # message
+HELPER="$HOME/Library/Application Support/Make smaller/Make smaller.app"
+
+notify() {  # message. Shown under the name "Make smaller" by the helper install.sh builds,
+            # or by Apple's script tool (shown as Script Editor) when there is no helper.
+  [[ -x $HELPER/Contents/MacOS/notify ]] && open -g -n "$HELPER" --args "$TITLE" "$1" && return
   osascript - "$TITLE" "$1" <<'EOF' >/dev/null 2>&1
 on run argv
   display notification (item 2 of argv) with title (item 1 of argv)
