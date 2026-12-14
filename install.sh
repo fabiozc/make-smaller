@@ -57,6 +57,27 @@ remove_helper() {
   rm -rf "${HELPER:h}"
 }
 
+# The tools come from Homebrew. A Mac without it gets it here, from Homebrew's own installer
+# (the same line https://brew.sh gives). That installer lists what it adds, waits for Return,
+# then asks for the Mac's password, so the person can still say no at that point.
+install_homebrew() {
+  echo "Make smaller uses free tools from Homebrew (brew.sh), and this Mac doesn't have it yet."
+  echo "Homebrew's own installer starts now. It shows what it adds and waits for you to press"
+  echo "Return, then asks for your Mac password. It takes about 5 to 15 minutes."
+  echo
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || true
+  rehash
+  if ! command -v brew >/dev/null; then
+    echo
+    echo "Homebrew didn't install, so Make smaller didn't either. The lines above say why."
+    echo "Homebrew needs the internet and a Mac account that is an administrator."
+    echo "To try again, run the same line again."
+    return 1
+  fi
+  echo
+  echo "Homebrew is ready. The 'Next steps' it printed are optional: Make smaller doesn't need them."
+}
+
 main() {
   set -e
   export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -72,11 +93,7 @@ main() {
     return
   fi
 
-  if ! command -v brew >/dev/null; then
-    echo "Make smaller needs Homebrew first. Install it with the line on https://brew.sh,"
-    echo "then run this again."
-    exit 1
-  fi
+  command -v brew >/dev/null || install_homebrew || exit 1
 
   need=()
   for tool pkg in ffmpeg ffmpeg gs ghostscript pngquant pngquant oxipng oxipng \

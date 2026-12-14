@@ -23,11 +23,14 @@ Real files, tested on macOS 27:
 
 ## Install
 
-You need [Homebrew](https://brew.sh). Then paste this in Terminal:
+Open Terminal (in Applications → Utilities) and paste this:
 
 ```sh
 zsh -c "$(curl -fsSL https://raw.githubusercontent.com/fabiozc/make-smaller/main/install.sh)"
 ```
+
+**No [Homebrew](https://brew.sh) on your Mac?** The installer sets it up first, with Homebrew's own installer. Press
+Return when it asks, then type your Mac password. This adds 5 to 15 minutes, once, and needs an administrator account.
 
 That's it. Right-click a file and look under **Quick Actions**. macOS asks two things once, and both times you click
 **Allow**: whether Make smaller may send notifications (right after installing), and whether it may use your Desktop
@@ -43,6 +46,7 @@ zsh -c "$(curl -fsSL https://raw.githubusercontent.com/fabiozc/make-smaller/main
 
 What the installer changes on your Mac:
 
+- If Homebrew isn't there, it runs Homebrew's own installer, which tells you what it adds before it starts.
 - It adds the tools it needs with Homebrew, if you don't have them yet: ffmpeg, Ghostscript, pngquant, oxipng,
   jpegoptim and exiftool. About 210 MB in all, most of it ffmpeg.
 - It puts the Quick Action in `~/Library/Services`.
@@ -52,9 +56,9 @@ What the installer changes on your Mac:
   Its only job is to show the notifications under the name Make smaller, with the icon above. Without it, macOS shows
   them as coming from Script Editor, and that's what happens if it can't be built.
 
-Removing takes out the last three. The Homebrew tools stay, since other apps may use them.
+Removing takes out the last three. Homebrew and its tools stay, since other apps may use them.
 
-Like to read it first? [`install.sh`](install.sh) is about 120 lines. Or clone the repo and run `./install.sh` from it.
+Like to read it first? [`install.sh`](install.sh) is about 140 lines. Or clone the repo and run `./install.sh` from it.
 
 ## How it works
 
