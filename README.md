@@ -21,21 +21,34 @@ Real files, tested on macOS 27:
 
 ## Install
 
-You need [Homebrew](https://brew.sh). Then, in Terminal:
+You need [Homebrew](https://brew.sh). Then paste this in Terminal:
 
 ```sh
-git clone https://github.com/fabiozc/make-smaller.git
-cd make-smaller
-./install.sh
+zsh -c "$(curl -fsSL https://raw.githubusercontent.com/fabiozc/make-smaller/main/install.sh)"
 ```
 
-The installer adds any missing tools with Homebrew (ffmpeg, Ghostscript, pngquant, oxipng, jpegoptim) and puts the
-Quick Action in `~/Library/Services`. The first time you use it on your Desktop or in Documents, macOS may ask for
-permission. Click Allow.
+That's it. Right-click a file and look under **Quick Actions**. The first time you use it on your Desktop or in
+Documents, macOS may ask for permission. Click Allow.
 
 **Not in the menu?** Relaunch Finder: hold Option, right-click Finder in the Dock, choose Relaunch.
 
-To update: `git pull`, then `./install.sh` again. To remove it: `./install.sh --remove`.
+**To update**, run the same line again. **To remove it:**
+
+```sh
+zsh -c "$(curl -fsSL https://raw.githubusercontent.com/fabiozc/make-smaller/main/install.sh)" - --remove
+```
+
+What the installer changes on your Mac:
+
+- It adds the tools it needs with Homebrew, if you don't have them yet: ffmpeg, Ghostscript, pngquant, oxipng,
+  jpegoptim and exiftool. About 210 MB in all, most of it ffmpeg.
+- It puts the Quick Action in `~/Library/Services`.
+- It turns the Quick Action on in macOS's list of services, so Finder shows it in the right-click menu. It changes
+  nothing else in that list.
+
+Removing takes out the last two. The Homebrew tools stay, since other apps may use them.
+
+Like to read it first? [`install.sh`](install.sh) is about 90 lines. Or clone the repo and run `./install.sh` from it.
 
 ## How it works
 
@@ -43,8 +56,8 @@ To update: `git pull`, then `./install.sh` again. To remove it: `./install.sh --
 |---|---|
 | PDF | Ghostscript's "ebook" setting: pictures go to 150 dpi, text and lines stay sharp |
 | PNG | pngquant cuts the colours where you won't see it, then oxipng packs the file. If pngquant can't keep the look, oxipng alone (lossless) |
-| JPG | jpegoptim to quality 82. Date, place, rotation and colour profile are kept |
-| Video | H.264 `.mp4` at CRF 20, longest side at most 1920 px, AAC audio. Plays everywhere |
+| JPG | jpegoptim to quality 82, then exiftool removes where the photo was taken. Date, rotation and colour profile are kept |
+| Video | H.264 `.mp4` at CRF 20, longest side at most 1920 px, AAC audio. Plays everywhere. No location, date or camera info |
 
 Good to know:
 
@@ -57,6 +70,16 @@ Good to know:
 - Something went wrong? The details are in `~/Library/Logs/make-smaller.log`.
 
 You can also run it from Terminal: `./make-smaller.sh file1.mov file2.pdf`
+
+## Your files and your privacy
+
+- **Your original is never changed.** Every copy is a new file next to it.
+- **Nothing leaves your Mac.** No uploads, no accounts, no tracking. All the work happens on your computer.
+- **A copy doesn't say where you were.** You make a copy to send it, so photos lose the place they were taken (the
+  date and rotation stay), and videos lose their location, date and camera info. Screenshots lose hidden extra info.
+  A PDF copy keeps the title and author the original already had.
+- **Keep the tools up to date** with `brew upgrade` now and then. They open whatever file you give them, like any
+  viewer does, and updates fix security problems. Ghostscript runs in its safe mode.
 
 ## License
 

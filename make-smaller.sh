@@ -7,9 +7,13 @@
 #   PDF    Ghostscript, "ebook" setting: pictures to 150 dpi, text and lines stay sharp.
 #   PNG    pngquant (fewer colours, looks the same), then oxipng. Lossless oxipng if pngquant
 #          can't keep the look.
-#   JPG    jpegoptim to quality 82. Photo info (date, place, rotation) is kept.
+#   JPG    jpegoptim to quality 82, then exiftool removes where the photo was taken (GPS).
+#          Date, rotation and colour profile are kept.
 #   Video  H.264 .mp4, CRF 20, long side at most 1920 px. iPhone HDR clips are turned into
 #          normal colour by Apple's own video engine (VideoToolbox), or they would look grey.
+#          The copy carries no location, date or camera info.
+#
+# Copies are made to be sent, so none of them says where you were. Nothing leaves your Mac.
 #
 # Install: ./install.sh (puts this script inside the Quick Action). Also runs on its own:
 #   ./make-smaller.sh file1.mov file2.pdf ...
@@ -40,8 +44,9 @@ free_path() {  # dir name ext → "<name> (small).<ext>", or "(small 2)" if that
 }
 
 shrink_pdf() {
+  # Ghostscript reads % in the output name as a page number, so a single % is written %%.
   gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 \
-     -dPDFSETTINGS=/ebook -dDetectDuplicateImages=true -sOutputFile="$2" "$1"
+     -dPDFSETTINGS=/ebook -dDetectDuplicateImages=true -sOutputFile="${2//\%/%%}" "$1"
 }
 
 shrink_png() {
@@ -54,7 +59,8 @@ shrink_png() {
 }
 
 shrink_jpg() {
-  cp "$1" "$2" && jpegoptim -q --max=82 --all-progressive "$2"
+  cp "$1" "$2" && jpegoptim -q --max=82 --all-progressive "$2" >/dev/null &&
+    exiftool -q -q -overwrite_original -gps:all= '-xmp:gps*=' "$2"
 }
 
 shrink_video() {
